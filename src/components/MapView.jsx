@@ -47,107 +47,107 @@ const MapView = ({ onFeatureClick }) => {
         data: new Uint8Array(size * size * 4),
       };
 
-            // 빨간색 화살표 그리기
+      // 빨간색 화살표 그리기
 
-            for (let y = 0; y < size; y++) {
+      for (let y = 0; y < size; y++) {
 
-              for (let x = 0; x < size; x++) {
+        for (let x = 0; x < size; x++) {
 
-                const index = (y * size + x) * 4;
+          const index = (y * size + x) * 4;
 
-                
 
-                // 위쪽을 바라보는 삼각형 (꼭짓점이 위(y=0)에 위치)
 
-                // y가 0에서 size로 갈수록 폭이 넓어짐
+          // 위쪽을 바라보는 삼각형 (꼭짓점이 위(y=0)에 위치)
 
-                const dx = Math.abs(x - size / 2);
+          // y가 0에서 size로 갈수록 폭이 넓어짐
 
-                // y=0일 때 폭 0, y=size일 때 폭 size
+          const dx = Math.abs(x - size / 2);
 
-                const threshold = (y / size) * (size / 2);
+          // y=0일 때 폭 0, y=size일 때 폭 size
 
-      
+          const threshold = (y / size) * (size / 2);
 
-                if (dx < threshold) {
 
-                   triangleIcon.data[index + 0] = 255; // R
 
-                   triangleIcon.data[index + 1] = 0;   // G
+          if (dx < threshold) {
 
-                   triangleIcon.data[index + 2] = 0;   // B
+            triangleIcon.data[index + 0] = 255; // R
 
-                   triangleIcon.data[index + 3] = 255; // A
+            triangleIcon.data[index + 1] = 0;   // G
 
-                }
+            triangleIcon.data[index + 2] = 0;   // B
 
-              }
+            triangleIcon.data[index + 3] = 255; // A
 
-            }
+          }
 
-      
+        }
 
-            map.current.addImage('triangle-arrow', triangleIcon);
+      }
 
-      
 
-            // PMTiles 소스 추가
 
-            map.current.addSource('log-data', {
+      map.current.addImage('triangle-arrow', triangleIcon);
 
-              type: 'vector',
 
-              url: 'pmtiles://http://127.0.0.1/static/tiles/ksa/log_raw.pmtiles',
 
-              promoteId: 'id',
+      // PMTiles 소스 추가
 
-              minzoom: 16
+      map.current.addSource('log-data', {
 
-            });
+        type: 'vector',
 
-      
+        url: 'pmtiles://http://127.0.0.1/static/tiles/ksa/log_raw.pmtiles',
 
-            // 소스가 로드되면 레이어 정보 확인
+        promoteId: 'id',
 
-            map.current.on('sourcedata', (e) => {
+        minzoom: 16
 
-              if (e.sourceId === 'log-data' && e.isSourceLoaded) {
+      });
 
-                console.log('PMTiles source loaded');
 
-              }
 
-            });
+      // 소스가 로드되면 레이어 정보 확인
 
-      
+      map.current.on('sourcedata', (e) => {
 
-            // 심볼 레이어로 변경 (삼각형 화살표)
+        if (e.sourceId === 'log-data' && e.isSourceLoaded) {
 
-            try {
+          console.log('PMTiles source loaded');
 
-              map.current.addLayer({
+        }
 
-                id: 'log_raw',
+      });
 
-                type: 'symbol',
 
-                source: 'log-data',
 
-                'source-layer': 'log_raw',
+      // 심볼 레이어로 변경 (삼각형 화살표)
 
-                layout: {
+      try {
 
-                  'icon-image': 'triangle-arrow',
+        map.current.addLayer({
 
-                  'icon-size': 1,
+          id: 'log_raw',
 
-                  'icon-allow-overlap': true,
+          type: 'symbol',
 
-                  'icon-rotate': ['get', 'angle'] // 아이콘 자체가 북쪽을 향하므로 angle 그대로 사용 (필요시 180도 조정)
+          source: 'log-data',
 
-                }
+          'source-layer': 'log_raw',
 
-              });        console.log('Layer added successfully');
+          layout: {
+
+            'icon-image': 'triangle-arrow',
+
+            'icon-size': 1,
+
+            'icon-allow-overlap': true,
+
+            'icon-rotate': ['get', 'angle'] // 아이콘 자체가 북쪽을 향하므로 angle 그대로 사용 (필요시 180도 조정)
+
+          }
+
+        }); console.log('Layer added successfully');
       } catch (error) {
         console.error('Error adding layer:', error);
       }

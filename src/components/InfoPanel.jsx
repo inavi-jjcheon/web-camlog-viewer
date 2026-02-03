@@ -7,17 +7,16 @@ const InfoPanel = ({ feature, onClose }) => {
   const [imageLoading, setImageLoading] = useState(true);
   const canvasRef = useRef(null);
 
-  if (!feature) return null;
-
-  const properties = feature.properties || {};
-  const coordinates = feature.geometry?.coordinates || [];
+  // feature가 없을 때도 훅 순서를 유지하기 위해 미리 변수 할당 (단, 사용은 feature 체크 후)
+  const properties = feature?.properties || {};
+  const coordinates = feature?.geometry?.coordinates || [];
   const [lng, lat] = coordinates;
   
-  // 이미지 URL 생성
-  const imageUrl = generateImageUrl(feature);
+  // 이미지 URL 생성 (feature가 없으면 null 반환됨)
+  const imageUrl = feature ? generateImageUrl(feature) : null;
 
   useEffect(() => {
-    if (!imageUrl) return;
+    if (!feature || !imageUrl) return;
 
     setImageLoading(true);
     setImageError(false);
@@ -59,7 +58,9 @@ const InfoPanel = ({ feature, onClose }) => {
     };
 
     // cleanup 함수는 필요 없으나, imageUrl이 바뀔 때마다 실행됨
-  }, [imageUrl, properties]);
+  }, [imageUrl, properties, feature]);
+
+  if (!feature) return null;
 
   return (
     <div className="info-panel">
